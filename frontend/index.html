@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - Module 7 Tutorial</title>
+  <link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <div class="nav-brand">Module 7 App</div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+      </div>
+      <button id="logout" class="btn btn-secondary btn-small" style="float: right;">Logout</button>
+    </nav>
+    
+    <main class="dashboard">
+      <div class="card">
+        <h1>Welcome to the Protected Page!</h1>
+        <p>You are logged in as: <strong id="currentUser"></strong></p>
+        <p>This page is protected. You can only see it if you are authenticated.</p>
+        
+        <hr style="margin: 20px 0; border-color: #475569;">
+        
+        <button type="button" id="displayStatusBtn" class="btn btn-primary">Display Status</button>
+        
+        <div id="statusList" class="status-list"></div>
+      </div>
+    </main>
+  </div>
+  
+  <!-- Auth scripts - these protect the page -->
+  <script defer src="scripts/auth.js"></script>
+  <script defer src="scripts/init.js"></script>
+  <script>
+    // Display current user
+    window.addEventListener('DOMContentLoaded', function() {
+      const uname = localStorage.getItem('uname');
+      if (uname) {
+        document.getElementById('currentUser').textContent = uname;
+      }
+      
+      // Display status button
+      document.getElementById('displayStatusBtn').addEventListener('click', async function() {
+        const token = localStorage.getItem('token');
+        
+        const response = await fetch('http://localhost:3000/api/status', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Auth': token
+          }
+        });
+        
+        if (response.ok) {
+          const users = await response.json();
+          
+          let html = '<h3>Users & Status</h3><ul class="user-list">';
+          for (let user of users) {
+            html += `<li class="user-item"><span class="user-name">${user.username}</span><span class="user-status status-${user.status}">${user.status}</span></li>`;
+          }
+          html += '</ul>';
+          
+          document.getElementById('statusList').innerHTML = html;
+        } else {
+          document.getElementById('statusList').innerHTML = '<p class="error">Error fetching status</p>';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
